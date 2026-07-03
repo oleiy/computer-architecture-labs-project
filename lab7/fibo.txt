@@ -1,0 +1,8 @@
+0   1   2   3   4   5   6    indeksy
+1   1   2   3   5   8   13   wartosci
+
+f(0) = 1
+f(1) = 1
+f(n) = f(n - 1) + f(n - 2)
+
+Pierwszy i drugi wyraz ciągu Fibonacciego przyjmuje wartość 1, a każdy kolejny wyraz jest sumą dwóch poprzednich. 

@@ -1,0 +1,63 @@
+         [bits 32]
+
+;        esp -> [ret]  ; ret - adres powrotu do asmloader
+
+a        equ 7
+
+         call getaddr  ; push on the stack the run-time address of addr_a and jump to getaddr
+addr_a:
+         dd a          ; [ ][ ][ ][ ]
+format:
+         db "a = %d", 0xA, 0
+getaddr:
+
+;        esp -> [addr_a][ret]
+
+         mov ebp, [esp]    ; ebp = addr_a
+         push dword [ebp]  ; a -> stack
+
+;        esp -> [a][addr_a][ret]
+
+         add ebp, 4        ; ebp = addr_a + 4 = format
+         push ebp          ; format -> stack
+
+;        esp -> [format][a][addr_a][ret]
+
+         call [ebx+3*4]    ; printf(format, a);
+         add esp, 3*4      ; esp = esp + 12
+
+;        esp -> [ret]
+
+         push 0
+         call [ebx+0*4]    ; exit(0);
+         
+; asmloader API
+;
+; ESP wskazuje na prawidlowy stos
+; argumenty funkcji wrzucamy na stos
+; EBX zawiera pointer na tablice API
+;
+; call [ebx + NR_FUNKCJI*4] ; wywolanie funkcji API
+;
+; NR_FUNKCJI:
+;
+; 0 - exit
+; 1 - putchar
+; 2 - getchar
+; 3 - printf
+; 4 - scanf
+;
+; To co funkcja zwróci jest w EAX.
+; Po wywolaniu funkcji sciagamy argumenty ze stosu.
+;
+; https://gynvael.coldwind.pl/?id=387
+
+%ifdef COMMENT
+
+ebx    -> [ ][ ][ ][ ] -> exit
+ebx+4  -> [ ][ ][ ][ ] -> putchar
+ebx+8  -> [ ][ ][ ][ ] -> getchar
+ebx+12 -> [ ][ ][ ][ ] -> printf
+ebx+16 -> [ ][ ][ ][ ] -> scanf
+
+%endif
